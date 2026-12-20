@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Copy the finished wordless comedy image to where the judge reads it.
 
-The picture itself is committed next to this file as entry.png. This
-program only moves bytes, using the standard library alone, so it runs
-the same in the grader sandbox as it does here.
+The picture itself is committed next to this file as entry.png. It is a
+composite of real Pexels photographs (sources and licence in README.md),
+assembled locally with Pillow. This program only moves bytes, using the
+standard library alone, so it runs the same in the grader sandbox as it
+does here.
 """
 
 import os
