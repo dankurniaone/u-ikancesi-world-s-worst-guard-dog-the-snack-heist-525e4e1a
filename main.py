@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Put the snack heist picture where the judge looks for it.
+"""Deliver the snack heist picture to the folder the judge reads.
 
-The finished wordless image sits next to this file as entry.png. It is a
-composite of real Pexels photographs, cut out and graded locally so the
-dog, the raccoon and the cookie jar share one night kitchen. Sources and
+The finished wordless image is committed next to this file as entry.png.
+Round 3 scene: the guard dog is fast asleep on the kitchen floor while
+a raccoon stands on the counter next to the tipped cookie jar. Cookies
+are falling out of the jar, and one has landed on the dog's face. He
+does not wake up. The picture is a composite of real Pexels
+photographs, cut out and graded into one night kitchen. Sources and
 licence are listed in README.md.
 
-This script only moves bytes. It checks the gate limits first, then
-copies the file to each output folder that accepts it. Standard library
-only, so it runs in the grader sandbox exactly as it runs here.
+This script only moves bytes. It checks the size caps first, then
+copies the file to each output folder that accepts it. Standard
+library only, so it runs in the grader sandbox exactly as it runs here.
 """
 
 import os
@@ -20,8 +23,10 @@ BYTE_CAP = 1_048_576
 SIDE_CAP = 1024
 
 
-def check_gate(data):
+def check_caps(data):
     """Stop before writing if the picture would fail the gate."""
+    if not data:
+        raise SystemExit("entry.png is empty")
     if len(data) > BYTE_CAP:
         raise SystemExit(f"entry.png is {len(data)} bytes, cap is {BYTE_CAP}")
     if not data.startswith(PNG_MAGIC):
@@ -32,7 +37,7 @@ def check_gate(data):
     return width, height
 
 
-def output_paths():
+def output_targets():
     """Every place the judge might read from, without repeats."""
     folders = []
     for raw in (os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "./output"):
@@ -44,24 +49,21 @@ def output_paths():
 def main():
     here = Path(__file__).resolve().parent
     data = (here / "entry.png").read_bytes()
-    width, height = check_gate(data)
-
-    if not data:
-        raise SystemExit("entry.png is empty")
+    width, height = check_caps(data)
 
     written = []
-    for target in output_paths():
+    for target in output_targets():
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-            if target.read_bytes() != data:
-                continue
-            written.append(str(target))
+            if target.read_bytes() == data:
+                written.append(str(target))
         except OSError:
             continue
 
     if not written:
         raise SystemExit("no output folder was writable")
+    # One line is enough for the grader log: what landed, and where.
     print(f"entry.png {width}x{height}, {len(data)} bytes -> {', '.join(written)}")
 
 
